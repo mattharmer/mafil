@@ -1,23 +1,43 @@
 import argparse
+import os
 import sys
 import time
 
-import cv2
+try:
+  import cv2
+except ImportError:  # pragma: no cover
+  cv2 = None
 from moduleObjectDetector import ObjectDetector
 from moduleObjectDetector import ObjectDetectorOptions
 import moduleUtils
 
+def _mock():
+  return os.environ.get("MAFIL_MOCK", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 # Continuously run Inference on images aquired from camera
-def run(model: str, camera_id: int, width: int, height: int, num_threads: int, enable_edgetpu: bool) -> None:
+def run(model: str, camera_id: int, width: int, height: int, num_threads: int,
+        enable_edgetpu: bool, max_frames=None) -> None:
 
   # Variables to calculate FPS
   counter, fps = 0, 0
   start_time = time.time()
 
+  if cv2 is None:
+    print("opencv-python is not installed; cannot open the camera.")
+    return
+
   # Start capturing video input from the camera
   cap = cv2.VideoCapture(camera_id)
   cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
   cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+  if not cap.isOpened():
+    if _mock() or max_frames == 0:
+      print("No camera available (mock/desktop). Skipping live detection.")
+      return
+    sys.exit(
+        "ERROR: Unable to open webcam. Please verify your webcam settings."
+    )
 
   # Visualization parameters
   row_size = 20  # pixels
@@ -39,6 +59,9 @@ def run(model: str, camera_id: int, width: int, height: int, num_threads: int, e
   while cap.isOpened():
     success, image = cap.read()
     if not success:
+      if _mock():
+        print("Unable to read from webcam (mock mode); stopping.")
+        break
       sys.exit(
           'ERROR: Unable to read from webcam. Please verify your webcam settings.'
       )
@@ -68,6 +91,9 @@ def run(model: str, camera_id: int, width: int, height: int, num_threads: int, e
     if cv2.waitKey(1) == 27:
       break
     cv2.imshow('object_detector', image)
+
+    if max_frames is not None and counter >= max_frames:
+      break
 
   cap.release()
   cv2.destroyAllWindows()
@@ -106,10 +132,16 @@ def main():
       action='store_true',
       required=False,
       default=False)
+  parser.add_argument(
+      '--maxFrames',
+      help='Stop after this many frames (useful for smoke tests). 0 skips the camera.',
+      required=False,
+      type=int,
+      default=None)
   args = parser.parse_args()
 
   run(args.model, int(args.cameraId), args.frameWidth, args.frameHeight,
-      int(args.numThreads), bool(args.enableEdgeTPU))
+      int(args.numThreads), bool(args.enableEdgeTPU), args.maxFrames)
 
 
 if __name__ == '__main__':
