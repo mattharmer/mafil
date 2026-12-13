@@ -135,7 +135,7 @@ export MAFIL_MOCK=1
 pytest -q
 ```
 
-GitHub Actions runs the same pytest matrix (Python 3.8, 3.11, 3.12) and builds the Docker image. Tests import the motor/audio/camera modules with GPIO mocked, check voice-menu commands (including the old undefined `msgBest2` reply), and assert shutdown is a no-op by default.
+GitHub Actions runs the same pytest matrix (Python 3.8 on Ubuntu 22.04, plus 3.11 and 3.12) and builds the Docker image. Tests import the motor/audio/camera modules with GPIO mocked, check voice-menu commands (including the old undefined `msgBest2` reply), and assert shutdown is a no-op by default.
 
 Live camera, motors, sonar, Edge TPU, and microphone recognition are **not** exercised in CI.
 
