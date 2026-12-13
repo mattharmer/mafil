@@ -38,6 +38,7 @@ There is also an early Python voice-assistant experiment in `assistant/`. It fol
 | `hardware/` | Blender model, Fritzing schematic, parts list and build notes |
 | `images/` | Blender viewport render of the chassis |
 | `assistant/` | Early voice-assistant experiment (environment variables only; no secrets in the repo) |
+| `docker/` | Dockerfile, voice menu scripts and ROS 2 Foxy entrypoint for the Docker-packaged voice menu |
 
 I do not have photographs of the built robot to hand. The Blender model is the visual record of the chassis for now.
 
@@ -46,6 +47,24 @@ I do not have photographs of the built robot to hand. The Blender model is the v
 - I will take a system made of parts — motors, sensors, a camera, a model — and keep going until the pieces talk to each other
 - I document wiring, modules and how to run the stack, not only the happy-path demo
 - For a client-manager role, this is practical curiosity: when something in the loop is wrong, I want to understand why, and I will leave a record someone else can follow
+
+## Docker voice menu
+
+The `docker/` folder holds my Docker packaging of the MAFIL voice menu:
+
+- `Dockerfile`: a Python 3.8 image that installs `pyttsx3` (offline text-to-speech) and runs `hiveMenu.py`
+- `hiveMenu.py`: the small text-to-speech script the image runs
+- `voiceMenu.py`: the spoken menu, which listens through the microphone with `speech_recognition` and answers with `pyttsx3`
+- `ros_entrypoint.sh`: a container entrypoint that loads the ROS 2 Foxy environment before running a command
+
+Build and run the container from the repository root:
+
+```bash
+docker build -t hive-menu docker/
+docker run -it hive-menu
+```
+
+`pyttsx3` speaks through the espeak library. If the container reports that `libespeak` cannot be opened, install espeak in the image, for example by adding `RUN apt-get update && apt-get install -y espeak` to the Dockerfile. Hearing the speech also needs the host's audio device passed into the container, and `voiceMenu.py` needs microphone access.
 
 ## Licence
 
