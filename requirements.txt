@@ -1,7 +1,17 @@
-argparse
-numpy>=1.20.0  # To ensure compatibility with OpenCV on Raspberry Pi.
-opencv-python~=4.5.3.56
-tflite-runtime>=2.7.0
-tflite-support>=0.3.1
-Flask==1.1.2
+# Core libraries used by the robot workspace.
+# Raspberry Pi extras (RPi.GPIO, picamera, tflite-runtime) are documented
+# in the README — they are not installable on a typical desktop.
 
+numpy>=1.20.0
+opencv-python-headless>=4.5.0,<4.10
+pyttsx3>=2.90
+SpeechRecognition>=3.8.1
+
+# Optional on the Pi / with a microphone or speaker:
+# PyAudio>=0.2.11
+# pygame>=2.0.0
+# RPi.GPIO>=0.7.0
+# picamera>=1.13
+# tflite-runtime>=2.7.0
+# tflite-support>=0.3.1
+# tensorflow>=2.8.0

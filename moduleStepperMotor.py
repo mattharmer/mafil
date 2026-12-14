@@ -1,71 +1,70 @@
 #!/usr/bin/env python3
+"""Small stepper sequence used on the original MAFIL chassis.
 
-import RPi.GPIO as GPIO
+GPIO work runs only when ``run()`` is called, so the module can be imported
+without hardware. ``MAFIL_MOCK=1`` logs the coil steps instead of driving pins.
+"""
+
 import time
 
-GPIO.setmode(GPIO.BCM)
-GPIO.setwarnings(False)
+from mafil_gpio import GPIO, IS_MOCK
 
-# Variables
 delay = 0.0208
 steps = 1
 
 # Enable pins
-enable_a = 1 #Purple
-enable_b = 12 #Blue
-coil_A_1_pin = 6 #White
-coil_A_2_pin = 5 #Red
-coil_B_1_pin = 26 #Orange
-coil_B_2_pin = 13 #Yellow
-
-# Set pin states
-
-GPIO.setup(enable_a, GPIO.OUT)
-GPIO.setup(enable_b, GPIO.OUT)
-GPIO.setup(coil_A_1_pin, GPIO.OUT)
-GPIO.setup(coil_A_2_pin, GPIO.OUT)
-GPIO.setup(coil_B_1_pin, GPIO.OUT)
-GPIO.setup(coil_B_2_pin, GPIO.OUT)
+enable_a = 1  # Purple
+enable_b = 12  # Blue
+coil_A_1_pin = 6  # White
+coil_A_2_pin = 5  # Red
+coil_B_1_pin = 26  # Orange
+coil_B_2_pin = 13  # Yellow
 
 
-# Set ENA and ENB to high to enable stepper
+def setup():
+    GPIO.setmode(GPIO.BCM)
+    GPIO.setwarnings(False)
+    GPIO.setup(enable_a, GPIO.OUT)
+    GPIO.setup(enable_b, GPIO.OUT)
+    GPIO.setup(coil_A_1_pin, GPIO.OUT)
+    GPIO.setup(coil_A_2_pin, GPIO.OUT)
+    GPIO.setup(coil_B_1_pin, GPIO.OUT)
+    GPIO.setup(coil_B_2_pin, GPIO.OUT)
 
-GPIO.output(enable_a, True)
-GPIO.output(enable_b, True)
-
-# Function for step sequence
 
 def setStep(w1, w2, w3, w4):
-  GPIO.output(coil_A_1_pin, w1)
-  GPIO.output(coil_A_2_pin, w2)
-  GPIO.output(coil_B_1_pin, w3)
-  GPIO.output(coil_B_2_pin, w4)
-
-for i in range(0, steps):
-    time.sleep(1)
-
-    #Position 1 In front
-    setStep(0,1,1,0)
-    time.sleep(delay)
-
-    #Position2 Normal
-    setStep(0,1,0,1)
-    time.sleep(delay)
+    GPIO.output(coil_A_1_pin, w1)
+    GPIO.output(coil_A_2_pin, w2)
+    GPIO.output(coil_B_1_pin, w3)
+    GPIO.output(coil_B_2_pin, w4)
 
 
-    #setStep(1,0,0,1)
-    #time.sleep(delay)
-    #setStep(1,0,1,0)
-    #time.sleep(delay)
-    #setStep(1,0,1,0)
-    #time.sleep(delay)
-    #setStep(1,0,0,1)
-    #time.sleep(delay)
-    #setStep(0,1,0,1)
-    #time.sleep(delay)
-    #setStep(0,1,1,0)
-    #time.sleep(delay)
+def run(n_steps=None, step_delay=None):
+    n_steps = steps if n_steps is None else n_steps
+    step_delay = delay if step_delay is None else step_delay
+    setup()
+    GPIO.output(enable_a, True)
+    GPIO.output(enable_b, True)
 
-#Disable Stepper
-GPIO.output(enable_a, False)
-GPIO.output(enable_b, False)
+    for _i in range(0, n_steps):
+        if not IS_MOCK:
+            time.sleep(1)
+
+        # Position 1 In front
+        setStep(0, 1, 1, 0)
+        if not IS_MOCK:
+            time.sleep(step_delay)
+
+        # Position 2 Normal
+        setStep(0, 1, 0, 1)
+        if not IS_MOCK:
+            time.sleep(step_delay)
+
+    GPIO.output(enable_a, False)
+    GPIO.output(enable_b, False)
+    if IS_MOCK:
+        print("Mock GPIO: stepper sequence complete.")
+
+
+if __name__ == "__main__":
+    run()

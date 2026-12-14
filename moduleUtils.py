@@ -2,8 +2,14 @@
 
 from typing import List
 
-import cv2
-import numpy as np
+try:
+  import cv2
+except ImportError:  # pragma: no cover
+  cv2 = None
+try:
+  import numpy as np
+except ImportError:  # pragma: no cover
+  np = None
 from moduleObjectDetector import Detection
 
 _MARGIN = 10  # pixels
@@ -26,6 +32,8 @@ def visualize(
   Returns:
     Image with bounding boxes.
   """
+  if cv2 is None:
+    raise ImportError("opencv-python is required to visualise detections")
   for detection in detections:
     # Draw bounding_box
     start_point = detection.bounding_box.left, detection.bounding_box.top

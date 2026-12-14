@@ -7,3 +7,9 @@ __pycache__/
 *.pyc
 *.pyo
 *.blend1
+.pytest_cache/
+.mypy_cache/
+assets/*.jpg
+assets/*.wav
+test1.wav
+*.mp4

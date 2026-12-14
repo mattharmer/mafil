@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+*.tflite
+hardware
+images
+assistant
+test_data
+.pytest_cache
+*.blend
+*.blend1

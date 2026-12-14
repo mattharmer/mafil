@@ -5,11 +5,11 @@ from email.message import EmailMessage
 import smtplib
 from decouple import config
 
-NEWS_API_KEY = config('NEWS_API_KEY')
-OPENWEATHER_APP_ID = config('OPENWEATHER_APP_ID')
-TMDB_API_KEY = config('TMDB_API_KEY')
-EMAIL = config("EMAIL")
-PASSWORD = config("PASSWORD")
+NEWS_API_KEY = config('NEWS_API_KEY', default='')
+OPENWEATHER_APP_ID = config('OPENWEATHER_APP_ID', default='')
+TMDB_API_KEY = config('TMDB_API_KEY', default='')
+EMAIL = config("EMAIL", default='')
+PASSWORD = config("PASSWORD", default='')
 
 
 def find_my_ip():

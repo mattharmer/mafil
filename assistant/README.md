@@ -4,16 +4,24 @@ freeCodeCamp article: https://www.freecodecamp.org/news/python-project-how-to-bu
 
 Demo Video: https://vimeo.com/650156113
 
-Contents of .env file:
+Copy `.env.example` to `.env` in this folder and fill in values. Keys:
 
 ```
-USER=None
-BOTNAME=JARVIS
-EMAIL=None
-PASSWORD=None
-NEWS_API_KEY=None
-OPENWEATHER_APP_ID=None
-TMDB_API_KEY=None
+USER=Matt
+BOTNAME=Mafil
+EMAIL=
+PASSWORD=
+NEWS_API_KEY=
+OPENWEATHER_APP_ID=
+TMDB_API_KEY=
 ```
 
-Replace `None` with your values
+Optional app paths (no machine-specific defaults in the repo):
+
+```
+MAFIL_NOTEPAD_PATH=
+MAFIL_DISCORD_PATH=
+MAFIL_CALCULATOR_PATH=
+```
+
+Do not commit a real `.env`.

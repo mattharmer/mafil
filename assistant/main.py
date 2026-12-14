@@ -10,27 +10,38 @@ from utils import opening_text
 from pprint import pprint
 
 
-USERNAME = config('Matthew')
-BOTNAME = config('Mafil')
+USERNAME = config('USER', default='Matt')
+BOTNAME = config('BOTNAME', default='Mafil')
 
 
-engine = pyttsx3.init('sapi5')
+def _init_engine():
+    try:
+        # sapi5 is Windows-only; let pyttsx3 pick espeak/nsss elsewhere.
+        return pyttsx3.init()
+    except Exception as exc:
+        print("Could not start text-to-speech ({}); printing instead.".format(exc))
+        return None
 
-# Set Rate
-engine.setProperty('rate', 190)
 
-# Set Volume
-engine.setProperty('volume', 1.0)
+engine = _init_engine()
 
-# Set Voice (Female)
-voices = engine.getProperty('voices')
-engine.setProperty('voice', voices[1].id)
+if engine is not None:
+    engine.setProperty('rate', 190)
+    engine.setProperty('volume', 1.0)
+    voices = engine.getProperty('voices') or []
+    if len(voices) > 1:
+        engine.setProperty('voice', voices[1].id)
+    elif voices:
+        engine.setProperty('voice', voices[0].id)
 
 
 # Text to Speech Conversion
 def speak(text):
     """Used to speak whatever text is passed to it"""
 
+    print(text)
+    if engine is None:
+        return
     engine.say(text)
     engine.runAndWait()
 

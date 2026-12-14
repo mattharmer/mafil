@@ -3,23 +3,46 @@
 import json
 import platform
 from typing import List, NamedTuple
-import cv2
-import numpy as np
-from tflite_support import metadata
+
+try:
+  import cv2
+except ImportError:  # pragma: no cover - optional on desktop smoke tests
+  cv2 = None
+try:
+  import numpy as np
+except ImportError:  # pragma: no cover
+  np = None
 
 # pylint: disable=g-import-not-at-top
+Interpreter = None
+load_delegate = None
 try:
   # Import TFLite interpreter from tflite_runtime package if it's available.
   from tflite_runtime.interpreter import Interpreter
   from tflite_runtime.interpreter import load_delegate
 except ImportError:
-  # If not, fallback to use the TFLite interpreter from the full TF package.
-  import tensorflow as tf
+  try:
+    # If not, fallback to use the TFLite interpreter from the full TF package.
+    import tensorflow as tf
 
-  Interpreter = tf.lite.Interpreter
-  load_delegate = tf.lite.experimental.load_delegate
+    Interpreter = tf.lite.Interpreter
+    load_delegate = tf.lite.experimental.load_delegate
+  except ImportError:
+    Interpreter = None
+    load_delegate = None
 
 # pylint: enable=g-import-not-at-top
+
+
+def _metadata():
+  try:
+    from tflite_support import metadata
+  except ImportError as exc:
+    raise ImportError(
+        "tflite-support is required for ObjectDetector. "
+        "Install it on the Pi, or set MAFIL_MOCK=1 for desktop checks."
+    ) from exc
+  return metadata
 
 
 class ObjectDetectorOptions(NamedTuple):
@@ -96,7 +119,15 @@ class ObjectDetector:
         OSError: If the current OS isn't supported by EdgeTPU.
     """
 
+    if Interpreter is None:
+      raise ImportError(
+          "No TensorFlow Lite interpreter found (tflite-runtime or tensorflow)."
+      )
+    if np is None:
+      raise ImportError("numpy is required for ObjectDetector")
+
     # Load metadata from model.
+    metadata = _metadata()
     displayer = metadata.MetadataDisplayer.with_model_file(model_path)
 
     # Save model metadata for preprocessing later.
@@ -186,6 +217,8 @@ class ObjectDetector:
   def _preprocess(self, input_image: np.ndarray) -> np.ndarray:
     """Preprocess the input image as required by the TFLite model."""
 
+    if cv2 is None:
+      raise ImportError("opencv-python is required to preprocess detection frames")
     # Resize the input
     input_tensor = cv2.resize(input_image, self._input_size)
 
